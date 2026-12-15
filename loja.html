@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0918">
+<title>Loja — Cena 42 Geek</title>
+<meta name="description" content="Camisetas, canecas, colecionáveis e acessórios geek. Peça pelo WhatsApp.">
+<link rel="icon" href="/logo.jpg">
+<link rel="stylesheet" href="/store.css">
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="in">
+      <div>
+        <span class="kick">▶ ITEM SHOP · CENA 42</span>
+        <h1>Loot geek pro seu <em>inventário</em>.</h1>
+        <p>Camisetas, canecas, colecionáveis e acessórios com a cara da cultura pop. Escolha, monte seu carrinho e finalize pelo WhatsApp.</p>
+        <div class="ctas"><a class="btn" href="#produtos">Ver produtos ▶</a><a class="btn ghost" id="heroEv" href="/">Próximo evento</a></div>
+      </div>
+      <div class="art" aria-hidden="true"><div class="ring"></div><img src="/logo.jpg" alt="">
+        <span class="chip" style="top:8%;left:-6%">👾 Exclusivos</span>
+        <span class="chip" style="bottom:12%;right:-8%">⭐ Colecionáveis</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="perks">
+    <div class="perk"><span class="i">💬</span><div><b>Pedido pelo WhatsApp</b><span>Rápido, direto com a gente</span></div></div>
+    <div class="perk"><span class="i">📦</span><div><b>Retire no evento</b><span>Ou combine retirada/entrega</span></div></div>
+    <div class="perk"><span class="i">💳</span><div><b>Pix, cartão ou dinheiro</b><span>Você escolhe como pagar</span></div></div>
+  </div>
+
+  <section class="sec" id="destaques" hidden>
+    <div class="sec-h"><div><span class="tag">★ EM DESTAQUE</span><h2>Os mais pedidos</h2></div></div>
+    <div class="grid" id="gDest"></div>
+  </section>
+
+  <section class="sec" id="produtos">
+    <div class="sec-h"><div><span class="tag">▶ CATÁLOGO</span><h2>Todos os produtos</h2></div><span class="found" id="found"></span></div>
+    <div class="toolbar">
+      <div class="cats" id="cats" role="toolbar" aria-label="Categorias"></div>
+      <select class="sort" id="sort" aria-label="Ordenar">
+        <option value="rel">Relevância</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option><option value="az">Nome A–Z</option>
+      </select>
+    </div>
+    <div class="grid" id="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="/fx.js"></script>
+<script src="/data.js"></script>
+<script src="/store.js"></script>
+<script>
+gsap.registerPlugin(ScrollTrigger);
+StoreReady.then(S => {
+  const { D, $, esc, card, reduce } = S;
+  const $$ = s => [...document.querySelectorAll(s)];
+  if (D.evento) $('#heroEv').textContent = '📍 ' + D.evento.nome;
+
+  const dest = D.produtos.filter(p => p.destaque).slice(0, 4);
+  if (dest.length) { $('#destaques').hidden = false; $('#gDest').innerHTML = dest.map(card).join(''); }
+
+  let cat = 'Todos', q = new URLSearchParams(location.search).get('q') || '';
+  $('#q').value = q;
+  $('#cats').innerHTML = D.categorias.map(c => `<button class="cat" aria-pressed="${c === cat}">${esc(c)}</button>`).join('');
+  $('#cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; cat = b.textContent; $$('.cat').forEach(x => x.setAttribute('aria-pressed', x === b)); render(true); };
+  $('#sort').onchange = () => render(true);
+  window.onSearch = v => { q = v.trim(); render(true); $('#produtos').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); };
+  $('#q').oninput = e => { q = e.target.value.trim(); render(false); };
+
+  function render(anim) {
+    const n = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    let list = D.produtos.filter(p => (cat === 'Todos' || p.cat === cat) && (!q || n(p.nome + ' ' + p.cat + ' ' + p.descricao).includes(n(q))));
+    const s = $('#sort').value;
+    if (s === 'menor') list.sort((a, b) => a.preco - b.preco);
+    if (s === 'maior') list.sort((a, b) => b.preco - a.preco);
+    if (s === 'az') list.sort((a, b) => a.nome.localeCompare(b.nome));
+    $('#found').textContent = `${list.length} ${list.length === 1 ? 'produto' : 'produtos'}${q ? ` para “${q}”` : ''}`;
+    $('#grid').innerHTML = list.length ? list.map(card).join('') : `<div class="empty"><div style="font-size:48px">🕹️</div><p>Nenhum produto encontrado. Tente outra busca.</p></div>`;
+    if (anim && !reduce) gsap.from('#grid .pcard', { y: 24, autoAlpha: 0, duration: .45, stagger: .04, ease: 'power3.out' });
+  }
+  render(false);
+  if (q) $('#produtos').scrollIntoView();
+
+  if (!reduce) {
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .from('.hero .kick, .hero h1, .hero p, .hero .ctas', { y: 30, autoAlpha: 0, stagger: .08, duration: .7 })
+      .from('.hero .art', { scale: .7, rotation: -40, autoAlpha: 0, duration: .9, ease: 'back.out(1.6)' }, .1)
+      .from('.hero .chip', { scale: 0, stagger: .12, duration: .4, ease: 'back.out(3)' }, '-=.4')
+      .from('.perk', { y: 20, autoAlpha: 0, stagger: .08, duration: .5 }, '-=.5');
+    gsap.to('.hero .chip', { y: -8, duration: 1.6, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: .4 });
+    gsap.set('.pcard', { y: 40, autoAlpha: 0 });
+    ScrollTrigger.batch('.pcard', { start: 'top 92%', once: true,
+      onEnter: b => gsap.to(b, { y: 0, autoAlpha: 1, stagger: .07, duration: .6, ease: 'power3.out' }) });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a1a">
+<title>Admin — Cena 42 Geek</title>
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{font-size:21px}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 80px}
+  #login{min-height:100dvh;display:grid;place-items:center;padding:20px}
+  #login form{width:min(360px,100%);padding:28px;display:flex;flex-direction:column;gap:16px}
+  #login img{width:72px;height:72px;margin:0 auto;border:4px solid var(--green);object-fit:cover}
+  #login h1{font-size:12px;text-align:center;line-height:1.8}
+  .err{color:var(--pink);min-height:1.2em;text-align:center}
+
+  header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+  header h1{font-size:12px}
+  header .r{margin-left:auto;display:flex;gap:10px}
+  header a,header button.l{color:var(--dim);background:none;border:0;font:inherit;cursor:pointer;text-decoration:underline}
+  .tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:20px;padding-bottom:4px}
+  .tab{flex:none;border:3px solid var(--ink);background:transparent;color:var(--ink);font-family:'Press Start 2P';font-size:9px;padding:11px 12px;cursor:pointer}
+  .tab[aria-selected=true]{background:var(--green);border-color:var(--green);color:#000}
+  .tab:active{transform:scale(.96)}
+
+  .bar{display:flex;gap:10px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+  .bar input{flex:1;min-width:160px}
+  .btn.sm{width:auto;font-size:9px;padding:11px 14px}
+  .list{display:flex;flex-direction:column;gap:10px}
+  .row{display:flex;align-items:center;gap:12px;background:var(--bg2);padding:10px 12px;border:3px solid #2d2858}
+  .row.off{opacity:.5}
+  .th{width:52px;height:52px;flex:none;display:grid;place-items:center;font-size:28px;background:#000;overflow:hidden}
+  .th img{width:100%;height:100%;object-fit:cover}
+  .meta{flex:1;min-width:0;line-height:1.05}
+  .meta b{font-weight:normal;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta small{color:var(--dim);font-size:18px}
+  .acts{display:flex;gap:6px}
+  .ib{width:38px;height:38px;border:0;background:#000;color:var(--ink);font-size:18px;cursor:pointer;display:grid;place-items:center}
+  .ib:active{transform:scale(.92)}
+  .ib.del{color:var(--pink)}
+  .empty{color:var(--dim);text-align:center;padding:40px 0}
+
+  input,select,textarea{font:inherit;font-size:20px;background:#000;color:var(--ink);border:3px solid #3a3470;padding:8px 10px;width:100%}
+  input:focus,select:focus,textarea:focus{border-color:var(--green);outline:none}
+  label{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-size:18px}
+  .chk{flex-direction:row;align-items:center;gap:10px;color:var(--ink)}
+  .chk input{width:22px;height:22px;accent-color:var(--green)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:520px){.g2{grid-template-columns:1fr}}
+
+  .shade{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:60;opacity:0;visibility:hidden;transition:opacity .2s}
+  .shade.on{opacity:1;visibility:visible}
+  dialog{border:0;background:transparent;color:inherit;padding:0;max-width:none}
+  .modal{position:fixed;left:50%;top:50%;z-index:61;width:min(560px,94vw);max-height:90dvh;overflow:auto;padding:22px;
+    transform:translate(-50%,-48%) scale(.97);opacity:0;visibility:hidden;transition:transform .22s var(--ease-out),opacity .18s}
+  .modal.on{transform:translate(-50%,-50%);opacity:1;visibility:visible}
+  .modal h2{font-size:11px;margin-bottom:16px}
+  .modal form{display:flex;flex-direction:column;gap:12px}
+  .foot{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
+  .ghost{background:none;border:3px solid var(--dim);color:var(--dim);font-family:'Press Start 2P';font-size:9px;padding:11px 14px;cursor:pointer}
+  .imgbox{display:flex;gap:12px;align-items:center}
+  .imgbox .th{width:88px;height:88px}
+  .imgbox .bs{display:flex;flex-direction:column;gap:6px}
+
+  .toast{position:fixed;left:50%;bottom:20px;z-index:90;transform:translate(-50%,160%);background:var(--green);color:#000;font-family:'Press Start 2P';font-size:9px;padding:13px 16px;box-shadow:5px 5px 0 #000;transition:transform .3s var(--ease-out)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast.bad{background:var(--pink);color:#fff}
+</style>
+</head>
+<body>
+<div class="scan"></div>
+
+<section id="login" hidden>
+  <form class="box" id="fLogin">
+    <img src="logo.jpg" alt="">
+    <h1 class="pix">PAINEL ADMIN<br><span style="color:var(--green)">CENA 42 GEEK</span></h1>
+    <label>Usuário<input name="usuario" required autocomplete="username" autocapitalize="off"></label>
+    <label>Senha<input type="password" name="senha" required autocomplete="current-password"></label>
+    <button class="btn" style="justify-content:center">▶ ENTRAR</button>
+    <p class="err" id="lErr"></p>
+  </form>
+</section>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <h1 class="pix">⚙ ADMIN</h1>
+    <div class="r"><a href="/" target="_blank">ver site</a><a href="/loja.html" target="_blank">ver loja</a><button class="l" id="sair">sair</button></div>
+  </header>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" data-t="prod" aria-selected="true">PRODUTOS</button>
+    <button class="tab" role="tab" data-t="cat">CATEGORIAS</button>
+    <button class="tab" role="tab" data-t="ev">EVENTOS</button>
+    <button class="tab" role="tab" data-t="cfg">CONTATO</button>
+  </nav>
+
+  <section data-p="prod">
+    <div class="bar"><input id="busca" placeholder="Buscar produto..."><select id="fCat" style="width:auto"></select><button class="btn sm" id="novoProd">+ PRODUTO</button></div>
+    <div class="list" id="lProd"></div>
+  </section>
+  <section data-p="cat" hidden>
+    <div class="bar"><button class="btn sm" id="novaCat">+ CATEGORIA</button></div>
+    <div class="list" id="lCat"></div>
+  </section>
+  <section data-p="ev" hidden>
+    <div class="bar"><span style="color:var(--dim);flex:1">O site mostra o próximo evento ativo com data futura.</span><button class="btn sm" id="novoEv">+ EVENTO</button></div>
+    <div class="list" id="lEv"></div>
+  </section>
+  <section data-p="cfg" hidden>
+    <form class="box" id="fCfg" style="padding:22px;display:flex;flex-direction:column;gap:14px;max-width:520px">
+      <label>WhatsApp (55 + DDD + número)<input name="whatsapp" inputmode="numeric" required></label>
+      <label>Link do Instagram<input name="instagram" type="url"></label>
+      <button class="btn" style="justify-content:center">SALVAR</button>
+    </form>
+  </section>
+</div>
+
+<div class="shade" id="shade"></div>
+<div class="box modal" id="modal" role="dialog" aria-modal="true"><h2 class="pix" id="mTitle"></h2><form id="mForm"></form></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+let S={cats:[],prods:[],evs:[],cfg:{}};
+
+function toast(msg,bad){const t=$('#toast');t.textContent=msg;t.className='toast on'+(bad?' bad':'');clearTimeout(t._t);t._t=setTimeout(()=>t.className='toast'+(bad?' bad':''),2200);}
+
+async function api(action,data){
+  const r=await fetch('/api/admin',{method:action?'POST':'GET',headers:{'Content-Type':'application/json'},body:action?JSON.stringify({action,data}):undefined});
+  if(r.status===401){showLogin();throw new Error('auth');}
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){toast(j.error||'Erro',true);throw new Error(j.error);}
+  return j;
+}
+async function load(){S=await api();render();}
+async function act(action,data,msg){await api(action,data);toast(msg||'SALVO!');await load();}
+
+// ---------- login ----------
+function showLogin(){$('#app').hidden=true;$('#login').hidden=false;}
+$('#fLogin').onsubmit=async e=>{
+  e.preventDefault();$('#lErr').textContent='';
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario:e.target.usuario.value,senha:e.target.senha.value})});
+  if(!r.ok){$('#lErr').textContent='Usuário ou senha incorretos';e.target.senha.select();return;}
+  e.target.reset();start();
+};
+$('#sair').onclick=async()=>{await fetch('/api/login',{method:'DELETE'});showLogin();};
+async function start(){$('#login').hidden=true;$('#app').hidden=false;await load();}
+fetch('/api/login').then(r=>r.json()).then(j=>j.ok?start():showLogin()).catch(showLogin);
+
+// ---------- tabs ----------
+$$('.tab').forEach(t=>t.onclick=()=>{
+  $$('.tab').forEach(x=>x.setAttribute('aria-selected',x===t));
+  $$('[data-p]').forEach(p=>p.hidden=p.dataset.p!==t.dataset.t);
+});
+
+// ---------- render ----------
+function render(){
+  const catName=id=>S.cats.find(c=>c.id===id)?.nome||'Sem categoria';
+  // filtro
+  const fc=$('#fCat'), cur=fc.value;
+  fc.innerHTML='<option value="">Todas</option>'+S.cats.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');
+  fc.value=cur;
+  const q=$('#busca').value.trim().toLowerCase();
+  const prods=S.prods.filter(p=>(!q||p.nome.toLowerCase().includes(q))&&(!fc.value||p.categoria_id==fc.value));
+  $('#lProd').innerHTML=prods.length?prods.map(p=>`
+    <div class="row ${p.ativo?'':'off'}">
+      <div class="th">${p.tem_img?`<img src="/api/img?id=${p.id}&v=${p.v}" alt="">`:esc(p.icone)}</div>
+      <div class="meta"><b>${esc(p.nome)}</b><small>${brl(p.preco)} · ${esc(catName(p.categoria_id))}${p.tamanhos.length?' · '+p.tamanhos.join('/'):''}${p.destaque?' · ★':''}${p.ativo?'':' · OCULTO'}</small></div>
+      <div class="acts">
+        <button class="ib" title="${p.ativo?'Ocultar':'Mostrar'}" data-a="pt" data-id="${p.id}">${p.ativo?'👁':'🚫'}</button>
+        <button class="ib" title="Editar" data-a="pe" data-id="${p.id}">✎</button>
+        <button class="ib del" title="Excluir" data-a="pd" data-id="${p.id}">🗑</button>
+      </div></div>`).join(''):'<p class="empty">Nenhum produto.</p>';
+
+  $('#lCat').innerHTML=S.cats.length?S.cats.map(c=>`
+    <div class="row"><div class="meta"><b>${esc(c.nome)}</b><small>${c.qtd} produto(s) · ordem ${c.ordem}</small></div>
+      <div class="acts"><button class="ib" data-a="ce" data-id="${c.id}">✎</button><button class="ib del" data-a="cd" data-id="${c.id}">🗑</button></div></div>`).join(''):'<p class="empty">Nenhuma categoria. Crie a primeira!</p>';
+
+  $('#lEv').innerHTML=S.evs.length?S.evs.map(v=>{const d=new Date(v.data),past=d<Date.now();return `
+    <div class="row ${v.ativo&&!past?'':'off'}"><div class="th">📍</div>
+      <div class="meta"><b>${esc(v.nome)}</b><small>${d.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})} · ${esc(v.local)}${past?' · ENCERRADO':v.ativo?'':' · OCULTO'}</small></div>
+      <div class="acts"><button class="ib" data-a="ee" data-id="${v.id}">✎</button><button class="ib del" data-a="ed" data-id="${v.id}">🗑</button></div></div>`}).join(''):'<p class="empty">Nenhum evento.</p>';
+
+  $('#fCfg').whatsapp.value=S.cfg.whatsapp||''; $('#fCfg').instagram.value=S.cfg.instagram||'';
+}
+$('#busca').oninput=render; $('#fCat').onchange=render;
+
+// ---------- ações das listas ----------
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]'); if(!b) return;
+  const id=+b.dataset.id;
+  const P=S.prods.find(x=>x.id===id), C=S.cats.find(x=>x.id===id), V=S.evs.find(x=>x.id===id);
+  switch(b.dataset.a){
+    case 'pt': return act('prod.toggle',{id},P.ativo?'PRODUTO OCULTO':'PRODUTO VISÍVEL');
+    case 'pe': return prodForm(P);
+    case 'pd': if(confirm(`Excluir "${P.nome}"? Não dá para desfazer.`)) return act('prod.del',{id},'EXCLUÍDO'); return;
+    case 'ce': return catForm(C);
+    case 'cd': if(confirm(`Excluir a categoria "${C.nome}"?${C.qtd?` Os ${C.qtd} produto(s) dela ficam sem categoria.`:''}`)) return act('cat.del',{id},'EXCLUÍDA'); return;
+    case 'ee': return evForm(V);
+    case 'ed': if(confirm(`Excluir o evento "${V.nome}"?`)) return act('ev.del',{id},'EXCLUÍDO'); return;
+  }
+});
+$('#novoProd').onclick=()=>prodForm(); $('#novaCat').onclick=()=>catForm(); $('#novoEv').onclick=()=>evForm();
+$('#fCfg').onsubmit=e=>{e.preventDefault();act('cfg.save',{whatsapp:e.target.whatsapp.value,instagram:e.target.instagram.value});};
+
+// ---------- modal ----------
+function openModal(title,html,onSave){
+  $('#mTitle').textContent=title;
+  const f=$('#mForm'); f.innerHTML=html+`<div class="foot"><button type="button" class="ghost" id="mCancel">CANCELAR</button><button class="btn sm">SALVAR</button></div>`;
+  $('#shade').classList.add('on'); $('#modal').classList.add('on');
+  setTimeout(()=>f.querySelector('input')?.focus(),50);
+  $('#mCancel').onclick=closeModal;
+  f.onsubmit=async e=>{e.preventDefault();const btn=f.querySelector('.btn');btn.disabled=true;
+    try{await onSave(f);closeModal();}catch(_){}finally{btn.disabled=false;}};
+  return f;
+}
+function closeModal(){$('#shade').classList.remove('on');$('#modal').classList.remove('on');}
+$('#shade').onclick=closeModal;
+addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+function catForm(c={}){
+  openModal(c.id?'EDITAR CATEGORIA':'NOVA CATEGORIA',`
+    <label>Nome<input name="nome" required maxlength="60" value="${esc(c.nome)}"></label>
+    <label>Ordem (menor aparece primeiro)<input name="ordem" type="number" value="${c.ordem??0}"></label>`,
+    f=>act('cat.save',{id:c.id,nome:f.nome.value,ordem:f.ordem.value}));
+}
+
+function evForm(v={}){
+  const local=v.data?new Date(new Date(v.data).getTime()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16):'';
+  openModal(v.id?'EDITAR EVENTO':'NOVO EVENTO',`
+    <label>Nome do evento<input name="nome" required value="${esc(v.nome)}"></label>
+    <div class="g2"><label>Data e hora<input name="data" type="datetime-local" required value="${local}"></label>
+    <label>Stand<input name="stand" value="${esc(v.stand)}" placeholder="Ex.: Stand 42"></label></div>
+    <label>Local<input name="local" value="${esc(v.local)}" placeholder="Ex.: Centro de Convenções — Natal/RN"></label>
+    <label>Link (ingressos ou mapa, opcional)<input name="link" type="url" value="${esc(v.link)}"></label>
+    <label class="chk"><input type="checkbox" name="ativo" ${v.ativo!==false?'checked':''}> Mostrar no site</label>`,
+    f=>act('ev.save',{id:v.id,nome:f.nome.value,data:new Date(f.data.value).toISOString(),local:f.local.value,stand:f.stand.value,link:f.link.value,ativo:f.ativo.checked}));
+}
+
+function prodForm(p={}){
+  let img; // undefined = manter
+  const prev=p.tem_img?`<img src="/api/img?id=${p.id}&v=${p.v}" alt="">`:esc(p.icone||'👾');
+  const f=openModal(p.id?'EDITAR PRODUTO':'NOVO PRODUTO',`
+    <label>Nome<input name="nome" required maxlength="120" value="${esc(p.nome)}"></label>
+    <div class="g2">
+      <label>Preço (R$)<input name="preco" inputmode="decimal" required value="${p.preco!=null?String(p.preco).replace('.',','):''}" placeholder="49,90"></label>
+      <label>Categoria<select name="cat"><option value="">Sem categoria</option>${S.cats.map(c=>`<option value="${c.id}" ${c.id===p.categoria_id?'selected':''}>${esc(c.nome)}</option>`).join('')}</select></label>
+    </div>
+    <label>Preço antigo / "de" (opcional, mostra desconto)<input name="antigo" inputmode="decimal" value="${p.preco_antigo!=null?String(p.preco_antigo).replace('.',','):''}" placeholder="89,90"></label>
+    <label>Descrição<textarea name="descricao" rows="3" maxlength="600">${esc(p.descricao)}</textarea></label>
+    <label>Características (uma por linha)<textarea name="carac" rows="4" maxlength="2000" placeholder="Malha 100% algodão&#10;Estampa em silk">${esc(p.caracteristicas)}</textarea></label>
+    <label>Tamanhos (separe por vírgula; deixe vazio se não tiver)<input name="tamanhos" value="${esc((p.tamanhos||[]).join(', '))}" placeholder="P, M, G, GG"></label>
+    <div class="imgbox"><div class="th" id="pv">${prev}</div>
+      <div class="bs"><label class="btn sm cyan" style="cursor:pointer">📷 FOTO<input type="file" accept="image/*" id="file" hidden></label>
+      <button type="button" class="ghost" id="rmImg">REMOVER FOTO</button></div></div>
+    <div class="g2">
+      <label>Ícone (se não tiver foto)<input name="icone" maxlength="8" value="${esc(p.icone||'👾')}"></label>
+      <label>Ordem<input name="ordem" type="number" value="${p.ordem??0}"></label>
+    </div>
+    <label class="chk"><input type="checkbox" name="ativo" ${p.ativo!==false?'checked':''}> Visível na loja</label>
+    <label class="chk"><input type="checkbox" name="dest" ${p.destaque?'checked':''}> ★ Destaque (aparece em "Os mais pedidos")</label>`,
+    f=>act('prod.save',{id:p.id,nome:f.nome.value,preco:f.preco.value,categoria_id:f.cat.value,descricao:f.descricao.value,
+      tamanhos:f.tamanhos.value,icone:f.icone.value,ordem:f.ordem.value,ativo:f.ativo.checked,img,preco_antigo:f.antigo.value,caracteristicas:f.carac.value,destaque:f.dest.checked}));
+  f.querySelector('#file').onchange=async e=>{
+    const file=e.target.files[0]; if(!file) return;
+    try{ img=await compress(file); f.querySelector('#pv').innerHTML=`<img src="${img}" alt="">`; }
+    catch(_){ toast('Não consegui ler a imagem',true); }
+  };
+  f.querySelector('#rmImg').onclick=()=>{img=null;f.querySelector('#pv').textContent=f.icone.value||'👾';};
+}
+
+// redimensiona para no máx. 800px e comprime (WebP, ou JPEG se o navegador não suportar)
+function compress(file){
+  return new Promise((ok,fail)=>{
+    const url=URL.createObjectURL(file), im=new Image();
+    im.onload=()=>{
+      const k=Math.min(1,800/Math.max(im.width,im.height)), c=document.createElement('canvas');
+      c.width=Math.round(im.width*k); c.height=Math.round(im.height*k);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      let d=c.toDataURL('image/webp',.8); if(!d.startsWith('data:image/webp')) d=c.toDataURL('image/jpeg',.82);
+      ok(d);
+    };
+    im.onerror=fail; im.src=url;
+  });
+}
+</script>
+</body>
+</html>

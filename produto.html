@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0918">
+<title>Produto — Cena 42 Geek</title>
+<link rel="icon" href="/logo.jpg">
+<link rel="stylesheet" href="/store.css">
+</head>
+<body>
+<div class="bg" id="bg"></div>
+
+<main class="wrap" id="main">
+  <nav class="crumbs" aria-label="Navegação"><a href="/loja.html">Loja</a><span>/</span><a id="crCat" href="/loja.html">—</a><span>/</span><span id="crName" style="color:var(--ink)">—</span></nav>
+  <div class="pd">
+    <div class="gal" id="gal"></div>
+    <div>
+      <span class="pcat" id="pCat"></span>
+      <h1 id="pName"></h1>
+      <div class="prices"><span class="price" id="pPrice"></span><span class="old" id="pOld"></span><span class="off" id="pOff" hidden></span></div>
+      <p class="desc" id="pDesc"></p>
+
+      <div class="opt" id="optTam" hidden>
+        <label id="tam">Tamanho <span id="tamSel" style="color:var(--dim);font-weight:400"></span></label>
+        <div class="sizes" id="sizes"></div>
+      </div>
+      <div class="opt">
+        <label>Quantidade</label>
+        <div class="qty"><button id="qMinus" aria-label="Menos">−</button><span id="qVal">1</span><button id="qPlus" aria-label="Mais">+</button></div>
+      </div>
+      <div class="buy">
+        <button class="btn" id="addBtn">🛒 Adicionar ao carrinho</button>
+        <button class="btn wa" id="waBtn">💬 Comprar pelo WhatsApp</button>
+      </div>
+
+      <div class="feats" id="feats" hidden><h3>Características</h3><ul id="featList"></ul></div>
+      <div class="info">
+        <div>💳 <span><b>Pagamento:</b> Pix, cartão ou dinheiro</span></div>
+        <div>📦 <span><b>Entrega:</b> retirada, entrega combinada ou no próximo evento<span id="evName"></span></span></div>
+        <div>💬 <span><b>Dúvidas?</b> Fale com a gente no WhatsApp antes de comprar</span></div>
+      </div>
+      <button class="share" id="share">🔗 Compartilhar este produto</button>
+    </div>
+  </div>
+
+  <section class="sec" id="rel" hidden>
+    <div class="sec-h"><div><span class="tag">▶ VOCÊ TAMBÉM PODE CURTIR</span><h2>Produtos relacionados</h2></div><a class="btn ghost" href="/loja.html">Ver tudo</a></div>
+    <div class="grid" id="gRel"></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="/fx.js"></script>
+<script src="/data.js"></script>
+<script src="/store.js"></script>
+<script>
+StoreReady.then(S => {
+  const { D, $, esc, brl, off, thumb, card, add, toast, reduce } = S;
+  const id = +new URLSearchParams(location.search).get('id');
+  const p = D.produtos.find(x => x.id === id);
+  if (!p) {
+    $('#main').innerHTML = `<div class="empty" style="padding:120px 0"><div style="font-size:64px">👻</div><h2 style="margin:12px 0">Produto não encontrado</h2><p>Ele pode ter esgotado ou saído da loja.</p><a class="btn" style="margin-top:20px" href="/loja.html">Voltar para a loja</a></div>`;
+    return;
+  }
+  document.title = `${p.nome} — Cena 42 Geek`;
+  $('#crCat').textContent = p.cat; $('#crCat').href = '/loja.html?q=' + encodeURIComponent(p.cat);
+  $('#crName').textContent = p.nome;
+  $('#gal').innerHTML = thumb(p, false);
+  $('#pCat').textContent = p.cat;
+  $('#pName').textContent = p.nome;
+  $('#pPrice').textContent = brl(p.preco);
+  if (off(p)) { $('#pOld').textContent = brl(p.preco_antigo); $('#pOff').hidden = false; $('#pOff').textContent = `-${off(p)}% OFF`; }
+  $('#pDesc').textContent = p.descricao || '';
+  if (D.evento) $('#evName').textContent = ` (${D.evento.nome})`;
+
+  const feats = (p.caracteristicas || '').split('\n').map(s => s.trim()).filter(Boolean);
+  if (feats.length) { $('#feats').hidden = false; $('#featList').innerHTML = feats.map(f => `<li>${esc(f)}</li>`).join(''); }
+
+  let size = null, qty = 1;
+  if (p.tamanhos) {
+    $('#optTam').hidden = false;
+    $('#sizes').innerHTML = p.tamanhos.map(t => `<button aria-pressed="false">${esc(t)}</button>`).join('');
+    $('#sizes').onclick = e => {
+      const b = e.target.closest('button'); if (!b) return;
+      size = b.textContent; $('#tamSel').textContent = '· ' + size;
+      [...$('#sizes').children].forEach(x => x.setAttribute('aria-pressed', x === b));
+      gsap.fromTo(b, { scale: .85 }, { scale: 1, duration: .35, ease: 'back.out(3)' });
+    };
+  }
+  const needSize = () => {
+    if (!p.tamanhos || size) return false;
+    $('#sizes').classList.remove('shake'); void $('#sizes').offsetWidth; $('#sizes').classList.add('shake');
+    toast('Escolha um tamanho'); $('#optTam').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  };
+  const setQ = v => { qty = Math.max(1, Math.min(99, v)); $('#qVal').textContent = qty; gsap.fromTo('#qVal', { y: -6, opacity: .3 }, { y: 0, opacity: 1, duration: .2 }); };
+  $('#qMinus').onclick = () => setQ(qty - 1); $('#qPlus').onclick = () => setQ(qty + 1);
+
+  $('#addBtn').onclick = e => { if (needSize()) return; add(p, size, qty, e.currentTarget); };
+  $('#waBtn').onclick = () => {
+    if (needSize()) return;
+    const msg = `Olá, Cena 42 Geek! 👾 Quero comprar:\n\n▪️ ${qty}x ${p.nome}${size ? ' (Tam. ' + size + ')' : ''} — ${brl(p.preco * qty)}\n\n${location.href}`;
+    window.open(`https://wa.me/${D.whatsapp}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
+  $('#share').onclick = async () => {
+    try { if (navigator.share) await navigator.share({ title: p.nome, url: location.href }); else { await navigator.clipboard.writeText(location.href); toast('Link copiado!'); } } catch (_) {}
+  };
+
+  // zoom na imagem acompanhando o mouse
+  const gal = $('#gal'), img = gal.querySelector('img');
+  if (img && matchMedia('(hover:hover)').matches) {
+    gal.onpointermove = e => { const r = gal.getBoundingClientRect(); img.style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; img.style.transform = 'scale(1.8)'; };
+    gal.onpointerleave = () => { img.style.transform = ''; };
+  }
+
+  const rel = D.produtos.filter(x => x.id !== p.id).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 4);
+  if (rel.length) { $('#rel').hidden = false; $('#gRel').innerHTML = rel.map(card).join(''); }
+  if (location.hash === '#tam' && p.tamanhos) setTimeout(() => $('#optTam').scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+
+  if (!reduce) {
+    gsap.timeline({ defaults: { ease: 'power3.out' } })
+      .from('#gal', { scale: .94, autoAlpha: 0, duration: .7 })
+      .from('#gal .emo', { scale: .3, rotation: -30, duration: .8, ease: 'back.out(2)' }, .1)
+      .from('.pd > div:last-child > *', { y: 24, autoAlpha: 0, stagger: .06, duration: .5 }, .15)
+      .from('#gRel .pcard', { y: 30, autoAlpha: 0, stagger: .07, duration: .5 }, '-=.2');
+  }
+});
+</script>
+</body>
+</html>

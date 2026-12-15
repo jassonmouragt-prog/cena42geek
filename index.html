@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a1a">
+<title>Cena 42 Geek — Press Start</title>
+<meta name="description" content="Cena 42 Geek: loja geek, eventos e contato.">
+<link rel="icon" href="logo.jpg">
+<link rel="stylesheet" href="style.css">
+<style>
+  main{max-width:440px;margin:0 auto;padding:40px 20px 60px;display:flex;flex-direction:column;gap:22px}
+
+  /* boot screen */
+  #boot{position:fixed;inset:0;z-index:100;background:#000;display:grid;place-items:center;text-align:center;cursor:pointer}
+  #boot .t{font-size:13px;color:var(--green);line-height:2}
+  #boot .bar{width:220px;height:16px;margin:18px auto 0;border:3px solid var(--green);padding:2px}
+  #boot .fill{height:100%;background:var(--green);transform-origin:left;transform:scaleX(0)}
+
+  header{text-align:center}
+  h1{font-size:18px;line-height:1.5}
+  .sub{color:var(--dim);margin-top:8px}
+  .hp{display:flex;justify-content:center;gap:6px;margin-top:12px;font-size:12px}
+
+  /* evento */
+  .event{padding:20px 18px}
+  .tag{display:inline-block;font-size:8px;background:var(--yellow);color:#000;padding:6px 8px;margin-bottom:12px}
+  .event h2{font-size:13px;line-height:1.6;color:var(--yellow)}
+  .event p{color:var(--dim);margin-top:6px}
+  .cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+  .cd div{background:#000;text-align:center;padding:10px 0 6px}
+  .cd b{display:block;font-family:'Press Start 2P';font-size:15px;color:var(--green);font-variant-numeric:tabular-nums}
+  .cd span{font-size:16px;color:var(--dim)}
+
+  .links{display:flex;flex-direction:column;gap:16px}
+  footer{text-align:center;color:var(--dim);font-size:18px;margin-top:10px}
+  .coin{display:inline-block;width:14px;height:14px;background:var(--yellow);box-shadow:inset -3px 0 0 #c89b00;vertical-align:middle;margin-right:6px}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<div class="scan"></div>
+
+<div id="boot" aria-hidden="true">
+  <div>
+    <p class="pix t">CENA 42 GEEK<br>LOADING...</p>
+    <div class="bar"><div class="fill"></div></div>
+    <p class="pix t blink" style="margin-top:18px;font-size:9px">PRESS START</p>
+  </div>
+</div>
+
+<main>
+  <header>
+    <div class="avatar" data-tilt><span class="ring"></span><img src="logo.jpg" alt="Logo Cena 42 Geek"><div class="orbit" aria-hidden="true"><span>👾</span><span>⭐</span><span>🍄</span></div><span class="lvl pix">LV.42</span></div>
+    <h1 class="pix grad glitch" id="title">CENA 42 GEEK</h1>
+    <p class="sub" id="typed"></p>
+    <div class="hp" aria-hidden="true">❤️❤️❤️</div>
+  </header>
+
+  <section class="box event neon reveal" aria-label="Próximo evento">
+    <span class="tag pix">NEXT STAGE ▶</span>
+    <h2 class="pix" id="evNome"></h2>
+    <p id="evInfo"></p>
+    <div class="cd" id="cd">
+      <div><b data-k="d">00</b><span>DIAS</span></div>
+      <div><b data-k="h">00</b><span>HRS</span></div>
+      <div><b data-k="m">00</b><span>MIN</span></div>
+      <div><b data-k="s">00</b><span>SEG</span></div>
+    </div>
+  </section>
+
+  <nav class="links">
+    <a class="btn reveal" href="loja.html"><span class="ico">🛒</span>LOJA VIRTUAL<span class="arr">▶</span></a>
+    <a class="btn pink reveal" id="wa" target="_blank" rel="noopener"><span class="ico">💬</span>FALE NO WHATSAPP<span class="arr">▶</span></a>
+    <a class="btn yellow reveal" id="evBtn" target="_blank" rel="noopener"><span class="ico">📍</span>VER NO MAPA<span class="arr">▶</span></a>
+    <a class="btn cyan reveal" id="ig" target="_blank" rel="noopener"><span class="ico">📸</span>INSTAGRAM<span class="arr">▶</span></a>
+  </nav>
+
+  <footer><span class="coin"></span>INSERT COIN · © <span id="y"></span> Cena 42 Geek</footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/TextPlugin.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrambleTextPlugin.min.js"></script>
+<script src="fx.js"></script>
+<script src="data.js"></script>
+<script>
+C42Ready.then(()=>{
+const D = window.C42, ev = D.evento;
+if(!ev){ document.querySelector('.event').remove(); document.getElementById('evBtn').remove(); }
+// dados
+document.getElementById('y').textContent = new Date().getFullYear();
+document.getElementById('wa').href = `https://wa.me/${D.whatsapp}?text=${encodeURIComponent('Olá, Cena 42 Geek! Vim pelo Instagram 👾')}`;
+document.getElementById('ig').href = D.instagram;
+const esc = s => String(s??'').replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dt = ev ? new Date(ev.data) : null;
+if(ev){
+document.getElementById('evNome').textContent = ev.nome;
+document.getElementById('evInfo').innerHTML =
+  `${dt.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'long'})} · ${dt.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}<br>${esc(ev.local)}${ev.stand?' · '+esc(ev.stand):''}`;
+document.getElementById('evBtn').href = ev.link || `https://www.google.com/maps/search/${encodeURIComponent(ev.local)}`;
+}
+
+// countdown
+const cells = {}; document.querySelectorAll('#cd b').forEach(b=>cells[b.dataset.k]=b);
+function tick(){
+  if(!ev) return;
+  let s = Math.max(0, Math.floor((dt - Date.now())/1000));
+  const v = {d:Math.floor(s/86400), h:Math.floor(s%86400/3600), m:Math.floor(s%3600/60), s:s%60};
+  for(const k in v){ const t = String(v[k]).padStart(2,'0'); if(cells[k].textContent!==t){ cells[k].textContent=t; if(k==='s'&&window.gsap) gsap.fromTo(cells[k],{y:-4},{y:0,duration:.18,ease:'power3.out'});} }
+  if(s===0) document.querySelector('.tag').textContent='▶ ACONTECENDO AGORA!';
+}
+tick(); setInterval(tick,1000);
+
+
+gsap.registerPlugin(TextPlugin, ScrambleTextPlugin);
+const mm = gsap.matchMedia();
+mm.add({ok:"(prefers-reduced-motion: no-preference)", reduce:"(prefers-reduced-motion: reduce)"}, (c)=>{
+  const boot = document.getElementById('boot');
+  if(c.conditions.reduce){ boot.remove(); document.getElementById('typed').textContent='Loja geek · eventos · colecionáveis'; return; }
+
+
+  const tl = gsap.timeline({defaults:{ease:'power3.out'}});
+  tl.to('#boot .fill',{scaleX:1,duration:1.1,ease:'steps(12)'})
+    .to('#boot',{autoAlpha:0,duration:.25,onComplete:()=>boot.remove()},'+=.15')
+    .from('.avatar',{scale:.6,autoAlpha:0,duration:.5,ease:'back.out(2)'},'-=.05')
+    .from('#title',{duration:.8,scrambleText:{text:'CENA 42 GEEK',chars:'01█▓▒░<>/',speed:.6}},'<.1')
+    .to('#typed',{text:'Loja geek · eventos · colecionáveis',duration:1.2,ease:'none'},'-=.2')
+    .from('.hp',{autoAlpha:0,y:6,duration:.2},'<')
+    .from('.reveal',{y:24,autoAlpha:0,duration:.45,stagger:{each:.07}},'-=1');
+  boot.addEventListener('click',()=>tl.progress(.25));
+
+  // flutuação suave do avatar (decorativo, uma vez carregado)
+  gsap.to('.avatar',{y:-6,duration:1.4,ease:'steps(4)',repeat:-1,yoyo:true,delay:2});
+});
+});
+</script>
+</body>
+</html>
